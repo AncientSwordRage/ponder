@@ -1,9 +1,10 @@
 # ponder
 
-> “This sort of innovation occurs when you set out to improve an electric tea kettle and misplace a decimal.” 
+> “This sort of innovation occurs when you set out to improve an electric tea kettle and misplace a decimal.”
+>
 > - Cosmotronic Wave
 
-Ponder uses a Linear Programming techniques to take a large set of cards (more than the deck size), a bunch of constraints, and find the optimal* combination of cards. 
+Ponder uses a Linear Programming techniques to take a large set of cards (more than the deck size), a bunch of constraints, and find the optimal* combination of cards.
 
 Optimal deck not guaranteed.*
 
@@ -23,7 +24,7 @@ After 'Solving' the constrains and cards, the program outputs three different pi
 
 ## Vertices
 
-Vertices are the solutions to individual constraints, which can act as proposed decks. 
+Vertices are the solutions to individual constraints, which can act as proposed decks.
 
 Any cards with a score of 0 are not included in the proposed decks.
 
@@ -61,16 +62,16 @@ Then call the main program with
 
 This programe does not (yet) do the following:
 
- * Account for mana costs
- * Prevent you from spending all night searching Scryfall for more cards
- * Account for pet cards
- * Lockdown due to pandemics
- * Having to read papers on Multi-objective Knapsack problems
- * Account for converted mana cost
- * Unfair moderation on Reddit
- * Terrible choice of cards in the example data
- * Account for a good Mana Curve
- * Convince you to run more lands in EDH
- * Stop WotC from concealing top 8 lists
- * Prevent <undesired topic> being posted too often on Reddit
- * Account for cards already in your collection
+- Account for mana costs
+- Prevent you from spending all night searching Scryfall for more cards
+- Account for pet cards
+- Lockdown due to pandemics
+- Having to read papers on Multi-objective Knapsack problems
+- Account for converted mana cost
+- Unfair moderation on Reddit
+- Terrible choice of cards in the example data
+- Account for a good Mana Curve
+- Convince you to run more lands in EDH
+- Stop WotC from concealing top 8 lists
+- Prevent <undesired topic> being posted too often on Reddit
+- Account for cards already in your collection
