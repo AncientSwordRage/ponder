@@ -114,5 +114,6 @@ const filteredVerts = results.vertices.map((vertex) => Object.fromEntries(
 // )
 getMtgJsonVersion().then(
   (version) => console.info(version),
-  (...args) => console.error(...args));
+  (...args) => console.error(...args),
+);
 // downloadMtgJsonZip().then(() => unzipJson());

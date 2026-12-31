@@ -3,8 +3,11 @@
   "version": "1.0.0",
   "description": "Optimize Edh Decks",
   "main": "index.js",
+  "engines": {
+    "node": "v24.12.0"
+  },
   "scripts": {
-    "lint": "node node_modules/eslint/bin/eslint.js --ignore-path .gitignore '**/*.js'",
+    "lint": "eslint --config .eslintrc.js --ignore-path .gitignore **/*.js",
     "lint:fix": "npm run lint -- --fix",
     "test": "jest",
     "opt": "node index.js"
@@ -21,22 +24,22 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "axios": "^1.18.0",
+    "axios": "^1.23.0",
     "javascript-lp-solver": "^0.4.24",
-    "jszip": "^3.8.0",
+    "jszip": "^3.10.2",
     "progress": "^2.0.3",
-    "stream-chain": "^2.2.4",
-    "stream-fork": "^1.0.5",
-    "stream-json": "^1.7.2",
-    "unzip-stream": "^0.3.2",
-    "webpack": "^5.76.0",
-    "webpack-cli": "^5.0.1"
+    "stream-chain": "^4.4.3",
+    "stream-fork": "^2.0.0",
+    "stream-json": "^3.9.1",
+    "unzip-stream": "^0.3.5",
+    "webpack": "^5.114.5",
+    "webpack-cli": "^5.1.4"
   },
   "devDependencies": {
     "@types/jest": "^26.0.24",
-    "eslint": "^7.32.0",
+    "eslint": "^8.57.1",
     "eslint-config-airbnb-base": "^14.2.1",
-    "eslint-plugin-import": "^2.23.4",
+    "eslint-plugin-import": "^2.32.0",
     "jest": "^29.7.0"
   }
 }

@@ -4,7 +4,7 @@ const { default: axios } = require('axios');
 const { chain } = require('stream-chain');
 
 const zlib = require('zlib');
-const { getProgressBar, getWriteFork } = require('./resources.util');
+const { getProgressBar, getWriteFork } = require('./resources.util').default;
 const {
   url, metaUrl, zipPath, fileName,
 } = require('./resources.constants');
