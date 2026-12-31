@@ -31,7 +31,7 @@
     "stream-chain": "^4.4.3",
     "stream-fork": "^2.0.0",
     "stream-json": "^3.9.1",
-    "unzip-stream": "^0.3.5",
+    "unzip-stream": "^0.4.0",
     "webpack": "^5.114.5",
     "webpack-cli": "^5.1.4"
   },
