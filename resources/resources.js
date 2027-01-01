@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 const Fs = require('fs');
 const { default: axios } = require('axios');
 const { chain } = require('stream-chain');
