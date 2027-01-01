@@ -16,6 +16,7 @@
     "type": "git",
     "url": "ponder"
   },
+  "type": "module",
   "keywords": [
     "mtg",
     "edh",

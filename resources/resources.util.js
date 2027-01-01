@@ -22,7 +22,7 @@ const removeExtension = (str) => str.substr(0, str.lastIndexOf('.'));
  * @param {string} type Type of data to be written
  * @returns {string} File path
  */
-const getPathFor = (fileName, type) => resolve(
+export const getPathFor = (fileName, type) => resolve(
   __dirname,
   'resources',
   `${type}_${removeExtension(fileName)}`,
@@ -35,7 +35,7 @@ const getPathFor = (fileName, type) => resolve(
  * @param {string} type Type of data
  * @returns Pipeline for that type of data
  */
-const getWritePipelineFor = (fileName, type) => {
+export const getWritePipelineFor = (fileName, type) => {
   const writePath = getPathFor(fileName, type);
 
   return chain([
@@ -53,7 +53,7 @@ const getWritePipelineFor = (fileName, type) => {
  * @param {string[]} types Types of file
  * @returns {ReturnType<typeof fork>} Multiple streams as a fork
  */
-const getWriteFork = (fileName, types) => fork(
+export const getWriteFork = (fileName, types) => fork(
   types.map((type) => getWritePipelineFor(fileName, type)),
 );
 
@@ -65,7 +65,7 @@ const progressTemplate = '-> downloading [:bar] :percent :etas';
  * @param {string} totalLength
  * @returns {ProgressBar}
  */
-const getProgressBar = (totalLength) => new ProgressBar(progressTemplate, {
+export const getProgressBar = (totalLength) => new ProgressBar(progressTemplate, {
   width: 40,
   complete: '=',
   incomplete: ' ',
@@ -73,9 +73,4 @@ const getProgressBar = (totalLength) => new ProgressBar(progressTemplate, {
   total: parseInt(totalLength, 10),
 });
 
-export default {
-  getProgressBar,
-  getPathFor,
-  getWriteFork,
-  removeExtension,
-};
+

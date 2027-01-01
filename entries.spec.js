@@ -1,5 +1,5 @@
 /* eslint-env jest */
-const { getInts, getOptimize, getVariables } = require('./entries');
+import { getInts, getOptimize, getVariables } from './entries';
 
 describe('entries.js', () => {
   const variablesEntries = [

@@ -1,4 +1,4 @@
-const Path = require('path');
+import { resolve } from 'node:path';
 
 const fileName = 'AllPrintings.json.gz';
 const url = `https://mtgjson.com/api/v5/${fileName}`;
@@ -8,9 +8,9 @@ const metaUrl = 'https://mtgjson.com/api/v5/Meta.json';
  * @constant
  * @type {string}
  */
-const zipPath = Path.resolve(__dirname, 'resources', fileName);
+const zipPath = resolve(__dirname, 'resources', fileName);
 
-module.exports = {
+export default {
   fileName,
   url,
   metaUrl,

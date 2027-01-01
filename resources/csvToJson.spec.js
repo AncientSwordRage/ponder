@@ -1,5 +1,5 @@
 /* eslint-env jest */
-const CSVToJSON = require('./csvToJson');
+import CSVToJSON from './csvToJson';
 
 describe.only('csvToJson.spec.js', () => {
   const exampleCSV = `"Card Name","Cat 1","Cat 2","Cat 3"

@@ -1,9 +1,9 @@
 /* eslint-env jest */
-const { default: axios } = require('axios');
-const fs = require('fs');
-const ProgressBar = require('progress');
+import { default as axios } from 'axios';
+import { createWriteStream } from 'fs';
+import ProgressBar from 'progress';
 
-const { downloadMtgJsonZip, getMtgJsonVersion } = require('./resources');
+import { downloadMtgJsonZip, getMtgJsonVersion } from './resources';
 
 jest.mock('fs');
 jest.mock('axios');
@@ -51,7 +51,7 @@ describe('resources.js', () => {
         mockWriterEventHandlers[e] = cb;
       });
       writerEmitFn = jest.fn((event, ...arg) => mockWriterEventHandlers[event](...arg));
-      fs.createWriteStream.mockImplementationOnce(() => ({
+      createWriteStream.mockImplementationOnce(() => ({
         on: writerOnFn,
         close: writerCloseFn,
         emit: writerEmitFn,
@@ -80,7 +80,7 @@ describe('resources.js', () => {
       };
       const tickFn = jest.fn();
 
-      ProgressBar.mockImplementationOnce(() => ({
+      mockImplementationOnce(() => ({
         tick: tickFn,
         start: Date.now() - 1000,
       }));

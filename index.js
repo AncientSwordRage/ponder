@@ -1,11 +1,11 @@
 /* eslint-disable no-unused-vars */
-const fs = require('fs');
-const solver = require('./node_modules/javascript-lp-solver');
-const CSVToJSON = require('./resources/csvToJson');
+import { readFileSync } from 'node:fs';
+import { Solve } from './node_modules/javascript-lp-solver';
+import CSVToJSON from './resources/csvToJson';
 
-const { getDeckSizeConstraints, getCardFormatConstraints } = require('./constraints');
-const { getInts, getOptimize, getVariables } = require('./entries');
-const { downloadMtgJsonZip, unzipJson, getMtgJsonVersion } = require('./resources/resources');
+import { getDeckSizeConstraints, getCardFormatConstraints } from './constraints';
+import { getInts, getOptimize, getVariables } from './entries';
+import { downloadMtgJsonZip, unzipJson, getMtgJsonVersion } from './resources/resources';
 
 const deckSize = 100;
 const landCount = 40;
@@ -38,7 +38,7 @@ const tacticConstraints = [
 const deckSizeContraints = getDeckSizeConstraints(deckSize, landCount);
 
 // Read in the sample data (card list with tactics)
-const data = fs.readFileSync('sample_data.csv')
+const data = readFileSync('sample_data.csv')
   .toString().trim();
 
 const jsonData = CSVToJSON(data);
@@ -88,7 +88,7 @@ const model = {
 };
 
 // Let the library solve the model
-const results = solver.Solve(model);
+const results = Solve(model);
 
 // Vertices are the solutions to individual constraints
 // Any card with a score of 0 is not included

@@ -1,12 +1,10 @@
-const Fs = require('fs');
-const { default: axios } = require('axios');
-const { chain } = require('stream-chain');
+import { createReadStream, createWriteStream } from 'fs';
+import axios from 'axios';
+import { chain } from 'stream-chain';
 
-const zlib = require('zlib');
-const { getProgressBar, getWriteFork } = require('./resources.util').default;
-const {
-  url, metaUrl, zipPath, fileName,
-} = require('./resources.constants');
+import { createGunzip } from 'zlib';
+import { getProgressBar, getWriteFork } from './resources.util';
+import { url, metaUrl, zipPath, fileName } from './resources.constants';
 
 /**
  * @typedef {import('stream-chain')} Chain
@@ -16,7 +14,7 @@ const {
  * Gets the current latest version of MTG JSON
  * @returns {Promise<string>} latest json version
  */
-async function getMtgJsonVersion() {
+export async function getMtgJsonVersion() {
   try {
     const response = await axios(metaUrl);
     const { data: { meta: { version } } } = response;
@@ -30,12 +28,12 @@ async function getMtgJsonVersion() {
 /**
  *  unzip json into two separate files, the metadata and the card data
  */
-function unzipJson() {
+export function unzipJson() {
   const fork = getWriteFork(fileName, ['meta', 'data']);
   console.info('Attempting to read zip');
   const pipeline = chain([
-    Fs.createReadStream(zipPath),
-    zlib.createGunzip(),
+    createReadStream(zipPath),
+    createGunzip(),
     fork,
   ]);
   // use the chain, and save the result to a file
@@ -48,8 +46,8 @@ function unzipJson() {
  * @async
  * @returns {Promise.<Boolean>} gzip stream of the MTG JSON
  */
-async function downloadMtgJsonZip() {
-  const writer = Fs.createWriteStream(zipPath);
+export async function downloadMtgJsonZip() {
+  const writer = createWriteStream(zipPath);
 
   console.info('...connecting...');
   const { data, headers } = await axios({
@@ -93,7 +91,7 @@ async function downloadMtgJsonZip() {
 }
 
 // get json (wrapping above funcs)
-async function getMtgJson() {
+export async function getMtgJson() {
   // check version vs current json file
   const version = await getMtgJsonVersion();
   console.log(version);
@@ -104,10 +102,3 @@ async function getMtgJson() {
   // parse and return the json
 }
 
-module.exports = {
-  downloadMtgJsonZip,
-  URL: url,
-  getMtgJsonVersion,
-  getMtgJson,
-  unzipJson,
-};
