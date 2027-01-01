@@ -1,4 +1,4 @@
-/* eslint-disable no-cond-assign, no-plusplus */
+/* eslint-disable no-cond-assign, no-plusplus, prefer-regex-literals */
 
 /**
  * Parse CSV
