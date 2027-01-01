@@ -37,4 +37,4 @@ const csvStringToArray = (strData, header = true) => {
 
 const CSVToJSON = (...args) => csvStringToArray(...args);
 
-module.exports = CSVToJSON;
+export default CSVToJSON;

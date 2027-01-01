@@ -4,7 +4,7 @@
  * @param {number} landCount
  */
 
-const getDeckSizeConstraints = (deckSize, landCount) => ['cards', { equal: deckSize - landCount }];
+export const getDeckSizeConstraints = (deckSize, landCount) => ['cards', { equal: deckSize - landCount }];
 
 /**
  * Create the base constraints on the cards, i.e. singleton or otherwise
@@ -20,13 +20,9 @@ const getDeckSizeConstraints = (deckSize, landCount) => ['cards', { equal: deckS
  * @param {[string, Array<Record<string,string>>]} variablesEntries
  * @param {number} maxCardCount
  */
-const getCardFormatConstraints = (variablesEntries, maxCardCount) => variablesEntries.filter(
+export const getCardFormatConstraints = (variablesEntries, maxCardCount) => variablesEntries.filter(
   ([cardName]) => Boolean(cardName),
 ).map(
   ([cardName]) => [cardName, { max: maxCardCount }],
 );
 
-module.exports = {
-  getDeckSizeConstraints,
-  getCardFormatConstraints,
-};
