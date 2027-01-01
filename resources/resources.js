@@ -3,7 +3,7 @@ const { default: axios } = require('axios');
 const { chain } = require('stream-chain');
 
 const zlib = require('zlib');
-const { getProgressBar, getWriteFork } = require('./resources.util').default;
+const { getProgressBar, getWriteFork, getPathFor } = require('./resources.util').default;
 const {
   url, metaUrl, zipPath, fileName,
 } = require('./resources.constants');
@@ -28,7 +28,29 @@ async function getMtgJsonVersion() {
 }
 
 /**
+ * Reads the version from the locally extracted MTG JSON metadata file.
+ * @returns {string|null} local json version, or null if missing or unreadable
+ */
+function getLocalMtgJsonVersion() {
+  const metaPath = getPathFor(fileName, 'meta');
+  if (!Fs.existsSync(metaPath)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Fs.readFileSync(metaPath, 'utf8'));
+    if (parsed && typeof parsed.version === 'string') {
+      return parsed.version;
+    }
+    return null;
+  } catch (error) {
+    console.warn(`Could not read local MTG JSON metadata: ${error}`);
+    return null;
+  }
+}
+
+/**
  *  unzip json into two separate files, the metadata and the card data
+ * @returns {Promise<void>}
  */
 function unzipJson() {
   const fork = getWriteFork(fileName, ['meta', 'data']);
@@ -39,7 +61,13 @@ function unzipJson() {
     fork,
   ]);
   // use the chain, and save the result to a file
-  pipeline.on('error', (pipeError) => console.log(pipeError));
+  return new Promise((resolve, reject) => {
+    pipeline.on('error', (pipeError) => {
+      console.log(pipeError);
+      reject(pipeError);
+    });
+    pipeline.on('finish', resolve);
+  });
 }
 
 /**
@@ -95,19 +123,39 @@ async function downloadMtgJsonZip() {
 // get json (wrapping above funcs)
 async function getMtgJson() {
   // check version vs current json file
-  const version = await getMtgJsonVersion();
-  console.log(version);
-  // maybe axios fetch new json.zip
+  const remoteVersion = await getMtgJsonVersion();
+  const localVersion = getLocalMtgJsonVersion();
+  const dataPath = getPathFor(fileName, 'data');
+  console.log(remoteVersion);
+
+  if (localVersion && localVersion === remoteVersion) {
+    if (Fs.existsSync(dataPath)) {
+      console.info(`MTG JSON is already up to date (version ${localVersion})`);
+      return { version: localVersion, downloaded: false };
+    }
+    if (Fs.existsSync(zipPath)) {
+      console.info(`MTG JSON data missing for version ${localVersion}, extracting local archive`);
+      try {
+        await unzipJson();
+        return { version: localVersion, downloaded: false };
+      } catch (error) {
+        console.warn(`Could not extract local MTG JSON archive, re-downloading: ${error}`);
+      }
+    }
+  }
+
+  // axios fetch new json.zip
   await downloadMtgJsonZip();
   // unzip the new json.zip
-  unzipJson();
-  // parse and return the json
+  await unzipJson();
+  return { version: remoteVersion, downloaded: true };
 }
 
 module.exports = {
   downloadMtgJsonZip,
   URL: url,
   getMtgJsonVersion,
+  getLocalMtgJsonVersion,
   getMtgJson,
   unzipJson,
 };

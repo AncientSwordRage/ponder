@@ -1,19 +1,45 @@
 /* eslint-env jest */
+const { EventEmitter } = require('events');
 const { default: axios } = require('axios');
 const fs = require('fs');
 const ProgressBar = require('progress');
-
-const { downloadMtgJsonZip, getMtgJsonVersion } = require('./resources');
+const { chain } = require('stream-chain');
 
 jest.mock('fs');
 jest.mock('axios');
 jest.mock('progress');
+jest.mock('stream-chain', () => ({
+  chain: jest.fn(),
+}), { virtual: true });
+jest.mock('./resources.util', () => ({
+  default: {
+    getProgressBar: jest.fn(),
+    getWriteFork: jest.fn(),
+    getPathFor: jest.fn(),
+  },
+}));
+
+const resourcesUtil = require('./resources.util').default;
+const {
+  downloadMtgJsonZip,
+  getMtgJsonVersion,
+  getLocalMtgJsonVersion,
+  getMtgJson,
+} = require('./resources');
 
 describe('resources.js', () => {
   let pipeHandler;
   let getMockData;
 
   beforeEach(() => {
+    resourcesUtil.getProgressBar.mockImplementation((totalLength) => new ProgressBar(
+      '-> downloading [:bar] :percent :etas',
+      { total: parseInt(totalLength, 10) },
+    ));
+    resourcesUtil.getWriteFork.mockImplementation(() => ({}));
+    resourcesUtil.getPathFor.mockImplementation(
+      (fileName, type) => `/mock/${type}_${fileName.replace(/\.[^.]+$/, '')}`,
+    );
     axios.mockImplementationOnce(() => getMockData(pipeHandler));
     jest.spyOn(console, 'info').mockImplementation(() => { });
     jest.spyOn(console, 'log').mockImplementation(() => { });
@@ -131,6 +157,139 @@ describe('resources.js', () => {
       getMockData = () => ({ data: {} });
       await expect(() => getMtgJsonVersion()).rejects.toThrow(TypeError);
       expect(console.error).toHaveBeenCalledWith(expect.stringContaining('TypeError: Cannot read properties of undefined'));
+    });
+  });
+
+  describe('getLocalMtgJsonVersion', () => {
+    it('returns null when metadata file does not exist', () => {
+      fs.existsSync.mockReturnValue(false);
+      expect(getLocalMtgJsonVersion()).toBeNull();
+    });
+
+    it('returns version string from valid metadata file', () => {
+      fs.existsSync.mockReturnValue(true);
+      fs.readFileSync.mockReturnValue(JSON.stringify({ version: '5.2.0', date: '2026-01-01' }));
+      expect(getLocalMtgJsonVersion()).toBe('5.2.0');
+    });
+
+    it('returns null and warns when metadata file is corrupt JSON', () => {
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
+      fs.existsSync.mockReturnValue(true);
+      fs.readFileSync.mockReturnValue('{invalid');
+      expect(getLocalMtgJsonVersion()).toBeNull();
+      expect(console.warn).toHaveBeenCalled();
+    });
+
+    it('returns null when metadata JSON lacks a string version', () => {
+      fs.existsSync.mockReturnValue(true);
+      fs.readFileSync.mockReturnValue(JSON.stringify({ version: 123 }));
+      expect(getLocalMtgJsonVersion()).toBeNull();
+    });
+  });
+
+  describe('getMtgJson', () => {
+    const mockZipDownload = () => {
+      const writerHandlers = {};
+      fs.createWriteStream.mockReturnValueOnce({
+        on: jest.fn((event, cb) => { writerHandlers[event] = cb; }),
+        close: jest.fn(() => writerHandlers.close()),
+      });
+      ProgressBar.mockReturnValueOnce({ tick: jest.fn(), start: Date.now() });
+      return {
+        data: {
+          on: jest.fn(),
+          pipe: (writer) => writer.close(),
+        },
+        headers: { 'content-length': '10' },
+      };
+    };
+
+    const mockPipeline = (event = 'finish', payload) => {
+      chain.mockImplementationOnce(() => {
+        const emitter = new EventEmitter();
+        process.nextTick(() => emitter.emit(event, payload));
+        return emitter;
+      });
+    };
+
+    it('skips download and unzip when local version matches remote and data exists', async () => {
+      axios.mockReset();
+      axios.mockResolvedValueOnce({ data: { meta: { version: '5.2.0' } } });
+      fs.existsSync.mockReturnValue(true);
+      fs.readFileSync.mockReturnValue(JSON.stringify({ version: '5.2.0' }));
+
+      const result = await getMtgJson();
+
+      expect(result).toEqual({ version: '5.2.0', downloaded: false });
+      expect(axios).toHaveBeenCalledTimes(1);
+      expect(chain).not.toHaveBeenCalled();
+    });
+
+    it('downloads and unzips when local version is older than remote', async () => {
+      axios.mockReset();
+      axios
+        .mockResolvedValueOnce({ data: { meta: { version: '5.3.0' } } })
+        .mockResolvedValueOnce(mockZipDownload());
+      fs.existsSync.mockReturnValue(true);
+      fs.readFileSync.mockReturnValue(JSON.stringify({ version: '5.2.0' }));
+      mockPipeline('finish');
+
+      const result = await getMtgJson();
+
+      expect(result).toEqual({ version: '5.3.0', downloaded: true });
+      expect(axios).toHaveBeenCalledTimes(2);
+      expect(chain).toHaveBeenCalledTimes(1);
+    });
+
+    it('unzips local archive without downloading when versions match but data is missing', async () => {
+      axios.mockReset();
+      axios.mockResolvedValueOnce({ data: { meta: { version: '5.2.0' } } });
+      fs.existsSync.mockImplementation((filePath) => (
+        filePath.includes('meta_') || filePath.endsWith('.json.gz')
+      ));
+      fs.readFileSync.mockReturnValue(JSON.stringify({ version: '5.2.0' }));
+      mockPipeline('finish');
+
+      const result = await getMtgJson();
+
+      expect(result).toEqual({ version: '5.2.0', downloaded: false });
+      expect(axios).toHaveBeenCalledTimes(1);
+      expect(chain).toHaveBeenCalledTimes(1);
+    });
+
+    it('re-downloads when local archive extraction fails', async () => {
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
+      axios.mockReset();
+      axios
+        .mockResolvedValueOnce({ data: { meta: { version: '5.2.0' } } })
+        .mockResolvedValueOnce(mockZipDownload());
+      fs.existsSync.mockImplementation((filePath) => (
+        filePath.includes('meta_') || filePath.endsWith('.json.gz')
+      ));
+      fs.readFileSync.mockReturnValue(JSON.stringify({ version: '5.2.0' }));
+      mockPipeline('error', new Error('corrupt gzip'));
+      mockPipeline('finish');
+
+      const result = await getMtgJson();
+
+      expect(result).toEqual({ version: '5.2.0', downloaded: true });
+      expect(axios).toHaveBeenCalledTimes(2);
+      expect(chain).toHaveBeenCalledTimes(2);
+    });
+
+    it('downloads and unzips when local metadata is missing', async () => {
+      axios.mockReset();
+      axios
+        .mockResolvedValueOnce({ data: { meta: { version: '5.2.0' } } })
+        .mockResolvedValueOnce(mockZipDownload());
+      fs.existsSync.mockReturnValue(false);
+      mockPipeline('finish');
+
+      const result = await getMtgJson();
+
+      expect(result).toEqual({ version: '5.2.0', downloaded: true });
+      expect(axios).toHaveBeenCalledTimes(2);
+      expect(chain).toHaveBeenCalledTimes(1);
     });
   });
 });
