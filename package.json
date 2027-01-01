@@ -25,7 +25,7 @@
   "license": "ISC",
   "dependencies": {
     "axios": "^1.23.0",
-    "javascript-lp-solver": "^0.4.24",
+    "javascript-lp-solver": "^1.2.0",
     "jszip": "^3.10.2",
     "progress": "^2.0.3",
     "stream-chain": "^4.4.3",
