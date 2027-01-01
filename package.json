@@ -33,7 +33,7 @@
     "stream-json": "^3.9.1",
     "unzip-stream": "^0.4.0",
     "webpack": "^5.114.5",
-    "webpack-cli": "^5.1.4"
+    "webpack-cli": "^8.0.0"
   },
   "devDependencies": {
     "@eslint/compat": "^2.1.1",
