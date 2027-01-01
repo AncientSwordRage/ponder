@@ -1,15 +1,16 @@
-/* eslint-disable no-unused-vars */
 import { readFileSync } from 'node:fs';
-import { Solve } from './node_modules/javascript-lp-solver';
-import CSVToJSON from './resources/csvToJson';
+// @ts-expect-error update library
+import { Solve } from 'javascript-lp-solver';
+import CSVToJSON from './resources/csvToJson.js';
 
-import { getDeckSizeConstraints, getCardFormatConstraints } from './constraints';
-import { getInts, getOptimize, getVariables } from './entries';
-import { downloadMtgJsonZip, unzipJson, getMtgJsonVersion } from './resources/resources';
+import { getDeckSizeConstraints, getCardFormatConstraints } from './constraints.js';
+import { getInts, getOptimize, getVariables } from './entries.js';
+import { downloadMtgJsonZip, unzipJson, getMtgJsonVersion } from './resources/resources.js';
 
 const deckSize = 100;
 const landCount = 40;
 const maxCardCount = 1;
+
 
 /**
  * Create the variables as entries (list of tuples)
@@ -17,15 +18,16 @@ const maxCardCount = 1;
  *  [name, {data}],
  *  [name, {data}],
  * ]
- * @param {Record<string,string>[]} jsonData
+ * @param jsonData
  */
-const getVariablesEntries = (jsonData) => jsonData.reduce((memo, curr) => {
-  const { 'Card Name': name, ...data } = curr;
-  if (name) {
-    memo.push([name, data]);
-  }
-  return memo;
-}, []);
+const getVariablesEntries = (jsonData: JsonData): VariableEntry[] =>
+  jsonData.reduce<VariableEntry[]>((memo, curr) => {
+    const { 'Card Name': name, ...data } = curr;
+    if (name) {
+      memo.push([name, data]);
+    }
+    return memo;
+  }, []);
 
 const tacticConstraints = [
   ['Ramp', { min: 10 }],
@@ -41,7 +43,7 @@ const deckSizeContraints = getDeckSizeConstraints(deckSize, landCount);
 const data = readFileSync('sample_data.csv')
   .toString().trim();
 
-const jsonData = CSVToJSON(data);
+const jsonData = await CSVToJSON<['Card Name']>(data);
 
 const variablesEntries = getVariablesEntries(jsonData);
 
@@ -60,7 +62,7 @@ const optimize = getOptimize(variablesEntries);
 /**
  * Create the variables object, from entries.
  *
- * Each Card also gets a category for it's name (so we can enforce card number lmitis),
+ * Each Card also gets a category for it's name (so we can enforce card number limits),
  * As well as this, we give each card a 'cards' category (so we can enforce deck size)
  * [
  *  [cardName, {
@@ -93,6 +95,7 @@ const results = Solve(model);
 // Vertices are the solutions to individual constraints
 // Any card with a score of 0 is not included
 // in the proposed deck
+// @ts-expect-error need to update library
 const filteredVerts = results.vertices.map((vertex) => Object.fromEntries(
   Object.entries(vertex)
     .filter(([dim, score]) => Boolean(score)),

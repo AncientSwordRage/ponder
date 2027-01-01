@@ -1,5 +1,5 @@
 /* eslint-env jest */
-import { getDeckSizeConstraints, getCardFormatConstraints } from './constraints';
+import { getDeckSizeConstraints, getCardFormatConstraints } from './constraints.js';
 
 describe('constraints.js', () => {
   it('Factors in deck size and land count', () => {

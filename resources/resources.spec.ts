@@ -3,7 +3,7 @@ import { default as axios } from 'axios';
 import { createWriteStream } from 'fs';
 import ProgressBar from 'progress';
 
-import { downloadMtgJsonZip, getMtgJsonVersion } from './resources';
+import { downloadMtgJsonZip, getMtgJsonVersion } from './resources.js';
 
 jest.mock('fs');
 jest.mock('axios');

@@ -10,10 +10,10 @@ import { pick } from 'stream-json/filters/pick.js';
 /**
  * Removes the last extension token from a filename.
  *
- * @param {string} str Filename with an extension
- * @returns {string} Filename without the last extension token
+ * @param str Filename with an extension
+ * @returns Filename without the last extension token
  */
-const removeExtension = (str) => str.substr(0, str.lastIndexOf('.'));
+const removeExtension = (str: string): string => str.substring(0, str.lastIndexOf('.'));
 
 /**
  * Determines the file path.
@@ -22,7 +22,7 @@ const removeExtension = (str) => str.substr(0, str.lastIndexOf('.'));
  * @param {string} type Type of data to be written
  * @returns {string} File path
  */
-export const getPathFor = (fileName, type) => resolve(
+export const getPathFor = (fileName: string, type: string): string => resolve(
   __dirname,
   'resources',
   `${type}_${removeExtension(fileName)}`,
@@ -31,11 +31,11 @@ export const getPathFor = (fileName, type) => resolve(
 /**
  * Creates a pipeline that parses, filters, stringifies and writes JSON.
  *
- * @param {string} fileName Name of the file to write
- * @param {string} type Type of data
+ * @param fileName Name of the file to write
+ * @param type Type of data
  * @returns Pipeline for that type of data
  */
-export const getWritePipelineFor = (fileName, type) => {
+export const getWritePipelineFor = (fileName: string, type: string) => {
   const writePath = getPathFor(fileName, type);
 
   return chain([
@@ -49,11 +49,11 @@ export const getWritePipelineFor = (fileName, type) => {
 /**
  * Creates multiple writing pipelines per file.
  *
- * @param {string} fileName Name of the file to write
- * @param {string[]} types Types of file
- * @returns {ReturnType<typeof fork>} Multiple streams as a fork
+ * @param fileName Name of the file to write
+ * @param types Types of file
+ * @returns Multiple streams as a fork
  */
-export const getWriteFork = (fileName, types) => fork(
+export const getWriteFork = (fileName: string, types: string[]): ReturnType<typeof fork> => fork(
   types.map((type) => getWritePipelineFor(fileName, type)),
 );
 
@@ -62,10 +62,10 @@ const progressTemplate = '-> downloading [:bar] :percent :etas';
 /**
  * Returns a ProgressBar object.
  *
- * @param {string} totalLength
- * @returns {ProgressBar}
+ * @param totalLength
+ * @returns progress bar
  */
-export const getProgressBar = (totalLength) => new ProgressBar(progressTemplate, {
+export const getProgressBar = (totalLength: string): ProgressBar => new ProgressBar(progressTemplate, {
   width: 40,
   complete: '=',
   incomplete: ' ',

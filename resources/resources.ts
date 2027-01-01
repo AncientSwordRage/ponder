@@ -3,8 +3,8 @@ import axios from 'axios';
 import { chain } from 'stream-chain';
 
 import { createGunzip } from 'zlib';
-import { getProgressBar, getWriteFork } from './resources.util';
-import { url, metaUrl, zipPath, fileName } from './resources.constants';
+import { getProgressBar, getWriteFork } from './resources.util.js';
+import { url, metaUrl, zipPath, fileName } from './resources.constants.js';
 
 /**
  * @typedef {import('stream-chain')} Chain
@@ -61,12 +61,12 @@ export async function downloadMtgJsonZip() {
       writer.close();
       reject(new Error(`Promise timed out after ${timeout} ms`));
     }, timeout);
-    let error = null;
-    const totalLength = headers['content-length'];
+    let error: Error;
+    const totalLength = headers['content-length'] as `${number}`;
     const progressBar = getProgressBar(totalLength);
     console.info('...starting download...');
     // set up data and writer listeners
-    data.on('data', (chunk) => progressBar.tick(chunk.length));
+    data.on('data', (chunk: unknown[]) => progressBar.tick(chunk.length));
     writer.on('error', (err) => {
       error = err;
       writer.close();
