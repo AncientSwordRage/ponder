@@ -17,6 +17,7 @@ const maxCardCount = 1;
  *  [name, {data}],
  *  [name, {data}],
  * ]
+ * @param {Record<string,string>[]} jsonData
  */
 const getVariablesEntries = (jsonData) => jsonData.reduce((memo, curr) => {
   const { 'Card Name': name, ...data } = curr;
