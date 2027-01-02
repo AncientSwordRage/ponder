@@ -4,7 +4,9 @@ import { chain } from 'stream-chain';
 
 import { createGunzip } from 'zlib';
 import { getProgressBar, getWriteFork } from './resources.util.js';
-import { url, metaUrl, zipPath, fileName } from './resources.constants.js';
+import {
+  url, metaUrl, zipPath, fileName,
+} from './resources.constants.js';
 
 /**
  * @typedef {import('stream-chain')} Chain
@@ -101,4 +103,3 @@ export async function getMtgJson() {
   unzipJson();
   // parse and return the json
 }
-

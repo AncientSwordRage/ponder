@@ -6,11 +6,11 @@ describe('constraints.js', () => {
     const [deckSize, landCount] = [10, 5];
     expect(getDeckSizeConstraints(deckSize, landCount)).toEqual(['cards', { equal: 5 }]);
   });
-  it('Factors in maximum number of the samre card', () => {
+  it('Factors in maximum number of the same card', () => {
     const [variablesEntries, maxCardCount] = [
       [['Foo', { some: 'junk' }], ['Bar', { other: 'junk' }]],
       13,
-    ];
+    ] as [VariableEntry[], number];
     const cardFormatConstraints = getCardFormatConstraints(variablesEntries, maxCardCount);
     expect(cardFormatConstraints).toEqual([
       ['Foo', { max: 13 }],

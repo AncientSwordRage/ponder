@@ -1,16 +1,15 @@
 import { readFileSync } from 'node:fs';
 // @ts-expect-error update library
 import { Solve } from 'javascript-lp-solver';
-import CSVToJSON from './resources/csvToJson.js';
+import CSVToJSON from './resources/csvToJson.ts';
 
-import { getDeckSizeConstraints, getCardFormatConstraints } from './constraints.js';
-import { getInts, getOptimize, getVariables } from './entries.js';
-import { downloadMtgJsonZip, unzipJson, getMtgJsonVersion } from './resources/resources.js';
+import { getDeckSizeConstraints, getCardFormatConstraints } from './constraints.ts';
+import { getInts, getOptimize, getVariables } from './entries.ts';
+import { downloadMtgJsonZip, unzipJson, getMtgJsonVersion } from './resources/resources.ts';
 
 const deckSize = 100;
 const landCount = 40;
 const maxCardCount = 1;
-
 
 /**
  * Create the variables as entries (list of tuples)
@@ -20,14 +19,13 @@ const maxCardCount = 1;
  * ]
  * @param jsonData
  */
-const getVariablesEntries = (jsonData: JsonData): VariableEntry[] =>
-  jsonData.reduce<VariableEntry[]>((memo, curr) => {
-    const { 'Card Name': name, ...data } = curr;
-    if (name) {
-      memo.push([name, data]);
-    }
-    return memo;
-  }, []);
+const getVariablesEntries = (jsonData: JsonData): VariableEntry[] => jsonData.reduce<VariableEntry[]>((memo, curr) => {
+  const { 'Card Name': name, ...data } = curr;
+  if (name) {
+    memo.push([name, data]);
+  }
+  return memo;
+}, []);
 
 const tacticConstraints = [
   ['Ramp', { min: 10 }],
@@ -120,4 +118,6 @@ getMtgJsonVersion().then(
   (version) => console.info(version),
   (...args) => console.error(...args),
 );
-// downloadMtgJsonZip().then(() => unzipJson());
+if(Date.now() === 0){
+ downloadMtgJsonZip().then(() => unzipJson());
+}

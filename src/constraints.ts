@@ -1,13 +1,10 @@
-export type ConstraintType = [string, Record<string, string>];
-
 /**
- * Create the constraints based on decksize, accouting for number of lands
+ * Create the constraints based on deckSize, accounting for number of lands
  * @param deckSize
  * @param landCount
  */
 
 export const getDeckSizeConstraints = (deckSize: number, landCount: number) => ['cards', { equal: deckSize - landCount }];
-
 
 /**
  * Create the base constraints on the cards, i.e. singleton or otherwise
@@ -23,9 +20,8 @@ export const getDeckSizeConstraints = (deckSize: number, landCount: number) => [
  * @param variablesEntries
  * @param maxCardCount
  */
-export const getCardFormatConstraints = (variablesEntries: ConstraintType[], maxCardCount: number) => variablesEntries.filter(
+export const getCardFormatConstraints = (variablesEntries: VariableEntry[], maxCardCount: number) => variablesEntries.filter(
   ([cardName]) => Boolean(cardName),
 ).map(
   ([cardName]) => [cardName, { max: maxCardCount }],
 );
-

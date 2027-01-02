@@ -72,5 +72,3 @@ export const getProgressBar = (totalLength: string): ProgressBar => new Progress
   renderThrottle: 1,
   total: parseInt(totalLength, 10),
 });
-
-

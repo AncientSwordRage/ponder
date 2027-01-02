@@ -5,7 +5,7 @@ type RecordWithHeaders<H extends string[]> = (Record<string, string> & Record<H[
 const CSVToJSON = async <H extends string[]>(
   strData: string,
 ): Promise<RecordWithHeaders<H>> => {
-  const output = await csv().fromString(strData)
+  const output = await csv().fromString(strData);
   return output;
-}
+};
 export default CSVToJSON;
