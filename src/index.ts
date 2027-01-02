@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 // @ts-expect-error update library
 import { Solve } from 'javascript-lp-solver';
-import CSVToJSON from './resources/csvToJson.ts';
+import { getCardFormatConstraints, getDeckSizeConstraints } from './constraints.ts';
 
-import { getDeckSizeConstraints, getCardFormatConstraints } from './constraints.ts';
 import { getInts, getOptimize, getVariables } from './entries.ts';
-import { downloadMtgJsonZip, unzipJson, getMtgJsonVersion } from './resources/resources.ts';
+import CSVToJSON from './resources/csvToJson.ts';
+import { downloadMtgJsonZip, getMtgJsonVersion, unzipJson } from './resources/resources.ts';
 
 const deckSize = 100;
 const landCount = 40;
@@ -27,7 +27,7 @@ const getVariablesEntries = (jsonData: JsonData): VariableEntry[] => jsonData.re
   return memo;
 }, []);
 
-const tacticConstraints = [
+const tacticConstraints: = [
   ['Ramp', { min: 10 }],
   ['Board Wipe', { min: 10 }],
   // ['Discard synergy', { min: 10 }],
@@ -35,11 +35,12 @@ const tacticConstraints = [
   // ['instants Synergy', { min: 5 }],
   // ['Return things to hand', { min: 15 }],
 ];
-const deckSizeContraints = getDeckSizeConstraints(deckSize, landCount);
+const deckSizeConstraints = getDeckSizeConstraints(deckSize, landCount);
 
 // Read in the sample data (card list with tactics)
 const data = readFileSync('sample_data.csv')
-  .toString().trim();
+  .toString()
+  .trim();
 
 const jsonData = await CSVToJSON<['Card Name']>(data);
 
@@ -51,7 +52,7 @@ const cardFormatConstraints = getCardFormatConstraints(variablesEntries, maxCard
 const constraints = Object.fromEntries([
   ...cardFormatConstraints,
   ...tacticConstraints,
-  deckSizeContraints,
+  deckSizeConstraints,
 ]);
 
 const ints = getInts(variablesEntries);
@@ -94,7 +95,7 @@ const results = Solve(model);
 // Any card with a score of 0 is not included
 // in the proposed deck
 // @ts-expect-error need to update library
-const filteredVerts = results.vertices.map((vertex) => Object.fromEntries(
+const filteredVerts = results.vertices.map(vertex => Object.fromEntries(
   Object.entries(vertex)
     .filter(([dim, score]) => Boolean(score)),
 ));
@@ -115,9 +116,9 @@ const filteredVerts = results.vertices.map((vertex) => Object.fromEntries(
 //     )
 // )
 getMtgJsonVersion().then(
-  (version) => console.info(version),
+  version => console.info(version),
   (...args) => console.error(...args),
 );
-if(Date.now() === 0){
- downloadMtgJsonZip().then(() => unzipJson());
+if (Date.now() === 0) {
+  downloadMtgJsonZip().then(() => unzipJson());
 }

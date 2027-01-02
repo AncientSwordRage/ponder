@@ -1,12 +1,15 @@
-import { createReadStream, createWriteStream } from 'fs';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { createGunzip } from 'node:zlib';
 import axios from 'axios';
-import { chain } from 'stream-chain';
 
-import { createGunzip } from 'zlib';
-import { getProgressBar, getWriteFork } from './resources.util.js';
+import { chain } from 'stream-chain';
 import {
-  url, metaUrl, zipPath, fileName,
+  fileName,
+  metaUrl,
+  url,
+  zipPath,
 } from './resources.constants.js';
+import { getProgressBar, getWriteFork } from './resources.util.js';
 
 /**
  * @typedef {import('stream-chain')} Chain
@@ -39,14 +42,14 @@ export function unzipJson() {
     fork,
   ]);
   // use the chain, and save the result to a file
-  pipeline.on('error', (pipeError) => console.log(pipeError));
+  pipeline.on('error', pipeError => console.log(pipeError));
 }
 
 /**
  * Stream the GZIP file containing the MTG JSON of all sets
  * to file.
  * @async
- * @returns {Promise.<Boolean>} gzip stream of the MTG JSON
+ * @returns {Promise.<boolean>} gzip stream of the MTG JSON
  */
 export async function downloadMtgJsonZip() {
   const writer = createWriteStream(zipPath);

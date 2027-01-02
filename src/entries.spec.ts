@@ -1,4 +1,3 @@
-/* eslint-env jest */
 import { getInts, getOptimize, getVariables } from './entries.js';
 
 describe('entries.js', () => {
@@ -32,10 +31,16 @@ describe('entries.js', () => {
     expect(getVariables(variablesEntries)).toEqual(
       {
         Bar: {
-          Bar: 1, cards: 1, junk: 3, more: 2,
+          Bar: 1,
+          cards: 1,
+          junk: 3,
+          more: 2,
         },
         Foo: {
-          Foo: 1, cards: 1, junk: 2, some: 1,
+          Foo: 1,
+          cards: 1,
+          junk: 2,
+          some: 1,
         },
       },
     );

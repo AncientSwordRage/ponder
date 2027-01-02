@@ -1,32 +1,38 @@
-import path from "path";
-import { fileURLToPath } from "url";
-import { defineConfig, globalIgnores } from "@eslint/config-helpers";
-import { FlatCompat } from "@eslint/eslintrc";
-import { fixupConfigRules } from "@eslint/compat";
-import tsParser from '@typescript-eslint/parser';
+import antfu from '@antfu/eslint-config'
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
-export default defineConfig([
-  globalIgnores(["node_modules/", "downloads/*", "dist/*", 'dist/', 'node_modules', '**/*.spec.ts']),
-  {
-    files: ['**/*.ts'],
-    languageOptions: {
-      parser: tsParser,
-    },
-    rules: {
-      "no-console": 'off',
-      "no-restricted-syntax": [
-        'error',
-        {
-          selector: "CallExpression[callee.object.name='console'][callee.property.name!=/^(log|warn|error|info|trace)$/]",
-          message: 'Unexpected property on console object was called',
+export default antfu({
+  lessOpinionated: true,
+  typescript: {
+    tsconfigPath: 'tsconfig.json',
+  },
+  ignores: ['package-lock.json', 'package.json', 'tsconfig.json'],
+  rules: {
+    'no-console': 'off',
+    'style/semi': ['error', 'always'],
+    'style/brace-style': ['error', '1tbs', { allowSingleLine: true }],
+    'style/member-delimiter-style': ['error', {
+      multiline: {
+        delimiter: 'semi',
+        requireLast: true,
+      },
+      singleline: {
+        delimiter: 'semi',
+        requireLast: false,
+      },
+      multilineDetection: 'brackets',
+    }],
+    'prefer-destructuring': [
+      'error',
+      {
+        VariableDeclarator: {
+          array: true,
+          object: true,
         },
-      ]
-    },
-  }
-]);
+        AssignmentExpression: {
+          array: false,
+          object: false,
+        },
+      },
+    ],
+  },
+})

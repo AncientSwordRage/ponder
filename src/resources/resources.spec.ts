@@ -1,6 +1,5 @@
-/* eslint-env jest */
+import { createWriteStream } from 'node:fs';
 import { default as axios } from 'axios';
-import { createWriteStream } from 'fs';
 import ProgressBar from 'progress';
 
 import { downloadMtgJsonZip, getMtgJsonVersion } from './resources.js';
@@ -35,7 +34,7 @@ describe('resources.js', () => {
       dataOnFn = jest.fn((e, cb) => {
         mockDataEventHandlers[e] = cb;
       });
-      getMockData = (pipe) => ({
+      getMockData = pipe => ({
         status: 200,
         data: {
           pipe,
@@ -44,7 +43,7 @@ describe('resources.js', () => {
         headers: { 'content-length': 100 },
       });
 
-      dataChunkFn = jest.fn((chunk) => mockDataEventHandlers.data(chunk));
+      dataChunkFn = jest.fn(chunk => mockDataEventHandlers.data(chunk));
 
       writerCloseFn = jest.fn(() => mockWriterEventHandlers.close());
       writerOnFn = jest.fn((e, cb) => {
@@ -59,7 +58,7 @@ describe('resources.js', () => {
     });
     it('fetches data from an URL sucessfully', async () => {
       expect.assertions(3);
-      pipeHandler = (writer) => writer.close();
+      pipeHandler = writer => writer.close();
       await downloadMtgJsonZip();
       expect(dataOnFn).toHaveBeenCalledWith('data', expect.any(Function));
       expect(axios).toHaveBeenCalledWith(
@@ -98,7 +97,7 @@ describe('resources.js', () => {
     });
     it('handles errors from the writer', async () => {
       expect.assertions(3);
-      pipeHandler = (writer) => writer.emit('error', new Error('bang'));
+      pipeHandler = writer => writer.emit('error', new Error('bang'));
       try {
         await downloadMtgJsonZip();
       } catch (exception) {
@@ -123,13 +122,13 @@ describe('resources.js', () => {
       // getMockData = () => ({ data: response });
       axios.mockReset();
       axios.mockRejectedValueOnce(new Error('bang'));
-      await expect(() => getMtgJsonVersion()).rejects.toThrow('bang');
+      await expect(async () => getMtgJsonVersion()).rejects.toThrow('bang');
       expect(console.error).toHaveBeenCalledWith(expect.stringContaining('bang'));
     });
     it('handles malformed data', async () => {
       expect.assertions(2);
       getMockData = () => ({ data: {} });
-      await expect(() => getMtgJsonVersion()).rejects.toThrow(TypeError);
+      await expect(async () => getMtgJsonVersion()).rejects.toThrow(TypeError);
       expect(console.error).toHaveBeenCalledWith(expect.stringContaining('TypeError: Cannot read properties of undefined'));
     });
   });

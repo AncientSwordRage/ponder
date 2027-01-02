@@ -1,6 +1,6 @@
 import csv from 'csvtojson';
 
-type RecordWithHeaders<H extends string[]> = (Record<string, string> & Record<H[number], string>)[]
+type RecordWithHeaders<H extends string[]> = (Record<string, string> & Record<H[number], string>)[];
 
 const CSVToJSON = async <H extends string[]>(
   strData: string,

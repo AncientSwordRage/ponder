@@ -52,6 +52,7 @@
     "path": "^0.12.7",
     "@typescript/native": "npm:typescript@^7.0.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "url": "^0.11.4"
+    "url": "^0.11.4",
+    "@antfu/eslint-config": "^11.0.0"
   }
 }

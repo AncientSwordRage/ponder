@@ -1,11 +1,11 @@
-import { resolve } from 'node:path';
 import { createWriteStream } from 'node:fs';
+import { resolve } from 'node:path';
 import ProgressBar from 'progress';
-import fork from 'stream-fork';
 import { chain } from 'stream-chain';
+import fork from 'stream-fork';
 import { parser } from 'stream-json';
-import { stringer } from 'stream-json/stringer.js';
 import { pick } from 'stream-json/filters/pick.js';
+import { stringer } from 'stream-json/stringer.js';
 
 /**
  * Removes the last extension token from a filename.
@@ -54,7 +54,7 @@ export const getWritePipelineFor = (fileName: string, type: string) => {
  * @returns Multiple streams as a fork
  */
 export const getWriteFork = (fileName: string, types: string[]): ReturnType<typeof fork> => fork(
-  types.map((type) => getWritePipelineFor(fileName, type)),
+  types.map(type => getWritePipelineFor(fileName, type)),
 );
 
 const progressTemplate = '-> downloading [:bar] :percent :etas';
