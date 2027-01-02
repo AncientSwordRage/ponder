@@ -27,7 +27,7 @@ const getVariablesEntries = (jsonData: JsonData): VariableEntry[] => jsonData.re
   return memo;
 }, []);
 
-const tacticConstraints: = [
+const tacticConstraints = [
   ['Ramp', { min: 10 }],
   ['Board Wipe', { min: 10 }],
   // ['Discard synergy', { min: 10 }],
